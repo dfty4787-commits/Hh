@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>موافق</title>
+<style>
+body {
+  font-family: Arial;
+  text-align: center;
+  background: #101827;
+  color: white;
+  padding: 40px 15px;
+}
+button {
+  background: #168746;
+  color: white;
+  border: 0;
+  border-radius: 12px;
+  padding: 16px 35px;
+  font-size: 22px;
+}
+video, img {
+  width: 100%;
+  max-width: 350px;
+  margin-top: 20px;
+  border-radius: 12px;
+}
+</style>
+</head>
+<body>
+
+<h1>مرحباً بك</h1>
+<p>اضغط موافق للسماح بالتقاط صورة بالكاميرا.</p>
+
+<button id="agree">موافق</button>
+
+<video id="camera" autoplay playsinline hidden></video>
+<canvas id="photo" hidden></canvas>
+<img id="result" hidden>
+
+<script>
+const button = document.getElementById("agree");
+const camera = document.getElementById("camera");
+const canvas = document.getElementById("photo");
+const result = document.getElementById("result");
+
+button.onclick = async () => {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: true
+    });
+
+    camera.srcObject = stream;
+    camera.hidden = false;
+
+    await new Promise(resolve => {
+      camera.onloadedmetadata = resolve;
+    });
+
+    await camera.play();
+
+    canvas.width = camera.videoWidth;
+    canvas.height = camera.videoHeight;
+
+    canvas.getContext("2d").drawImage(
+      camera, 0, 0
+    );
+
+    result.src = canvas.toDataURL("image/png");
+    result.hidden = false;
+
+    stream.getTracks().forEach(track => track.stop());
+    camera.hidden = true;
+
+    button.hidden = true;
+  } catch (error) {
+    alert("يجب السماح باستخدام الكاميرا أولاً");
+  }
+};
+</script>
+
+</body>
+</html>
